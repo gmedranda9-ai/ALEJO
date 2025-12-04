@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Kanoa 🏍️🏖️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Animación de olas de fondo */
+        @keyframes wave {
+            0% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(-25%) translateY(10px); }
+            100% { transform: translateX(-50%) translateY(0); }
+        }
+
+        .wave-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 150px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="%23ffffff" opacity="0.1"/></svg>') repeat-x;
+            animation: wave 10s linear infinite;
+            z-index: 1;
+        }
+
+        /* Pantalla de portada con sobre */
+        .cover-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .cover-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-container {
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #f4a261;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 3;
+        }
+
+        .envelope.opening .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-letter {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 260px;
+            height: 280px;
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transition: transform 0.6s ease 0.3s;
+            z-index: 2;
+        }
+
+        .envelope.opening .envelope-letter {
+            transform: translateY(-150px);
+        }
+
+        .letter-content {
+            text-align: center;
+        }
+
+        .letter-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .letter-title {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .letter-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .tap-text {
+            color: white;
+            font-size: 18px;
+            margin-top: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Contenido principal */
+        .main-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header con foto */
+        .header-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .group-photo {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .main-title {
+            font-size: 32px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .adventure-icons {
+            font-size: 40px;
+            margin: 15px 0;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Tarjetas de información */
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .info-card h2 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-time-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .date-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .date-box-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .date-box-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Itinerario */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding-left: 15px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            background: #667eea;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+
+        .timeline-day {
+            font-weight: bold;
+            color: #764ba2;
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-time {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .timeline-activity {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        /* Botones */
+        .button-container {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: block;
+            padding: 18px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f4a261 0%, #e76f51 100%);
+            box-shadow: 0 5px 20px rgba(244, 162, 97, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(244, 162, 97, 0.6);
+        }
+
+        /* Nota especial */
+        .special-note {
+            background: linear-gradient(135deg, #fff3cd 0%, #fff8e1 100%);
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #856404;
+        }
+
+        .special-note strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: white;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .main-title {
+                font-size: 26px;
+            }
+
+            .envelope-wrapper {
+                transform: scale(0.9);
+            }
+
+            .group-photo {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo animado -->
+    <div class="wave-bg"></div>
+
+    <!-- Pantalla de portada -->
+    <div class="cover-screen" id="coverScreen">
+        <div class="envelope-container" onclick="openInvitation()">
+            <div class="envelope-wrapper">
+                <div class="envelope" id="envelope">
+                    <div class="envelope-letter">
+                        <div class="letter-content">
+                            <div class="letter-icon">🏍️🏖️</div>
+                            <div class="letter-title">¡Aventura Kanoa!</div>
+                            <div class="letter-subtitle">Una invitación especial...</div>
+                        </div>
+                    </div>
+                    <div class="envelope-flap"></div>
+                </div>
+            </div>
+            <div class="tap-text">👆 Toca para abrir</div>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Header con foto -->
+        <div class="header-section">
+            <img src="/mnt/user-data/uploads/1764809881701_image.png" alt="Nosotros cuatro" class="group-photo">
+            <h1 class="main-title">🏍️ Aventura Kanoa 🏖️</h1>
+            <div class="adventure-icons">🌊 🎬 🍔 🎉</div>
+            <p class="subtitle">"¡Es hora de hacer recuerdos inolvidables juntos en la playa!"</p>
+        </div>
+
+        <!-- Información de fecha y hora -->
+        <div class="info-card">
+            <h2>📅 ¿Cuándo?</h2>
+            <div class="date-time-grid">
+                <div class="date-box">
+                    <div class="date-box-label">SALIDA</div>
+                    <div class="date-box-value">18 NOV</div>
+                    <div class="date-box-label">7:00 AM</div>
+                </div>
+                <div class="date-box">
+                    <div class="date-box-label">REGRESO</div>
+                    <div class="date-box-value">19 NOV</div>
+                    <div class="date-box-label">Medio día</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Destino -->
+        <div class="info-card">
+            <h2>📍 ¿A dónde?</h2>
+            <p style="font-size: 18px; color: #333; margin-top: 10px;">
+                <strong>Kanoa, Manabí</strong><br>
+                <span style="color: #666;">Cerca de Bahía de Caráquez</span>
+            </p>
+            <p style="margin-top: 15px; color: #666;">
+                Nos hospedaremos en: <strong>Hostería Kanoa</strong>
+            </p>
+        </div>
+
+        <!-- Itinerario -->
+        <div class="info-card">
+            <h2>🗓️ Itinerario Épico</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-day">🏍️ DÍA 1 - Martes 18 de Noviembre</div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-time">07:00 AM</div>
+                    <div class="timeline-activity">
+                        <strong>¡Arrancamos la aventura!</strong><br>
+                        Salida en motos hacia Kanoa 🏍️💨
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">En ruta</div>
+                    <div class="timeline-activity">
+                        <strong>Desayuno en el camino</strong><br>
+                        Parada para recargar energías 🍳☕
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">Al llegar</div>
+                    <div class="timeline-activity">
+                        <strong>Check-in Hostería Kanoa</strong><br>
+                        Reconocimiento del lugar y acomodarnos 🏨
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">Después del check-in</div>
+                    <div class="timeline-activity">
+                        <strong>¡Vamos a Bahía de Caráquez!</strong><br>
+                        Shopping + Cine 🛍️🎬<br>
+                        Almuerzo allá 🍽️
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">05:00 PM</div>
+                    <div class="timeline-activity">
+                        <strong>Regreso al hotel</strong><br>
+                        Picnic en la playa 🧺🌅<br>
+                        ¡Atardecer frente al mar!
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">08:00 - 09:00 PM</div>
+                    <div class="timeline-activity">
+                        <strong>¡Noche de playa!</strong><br>
+                        Cena + Bailar + Diversión 🎉🕺💃<br>
+                        Regreso máximo 2:00 AM
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-day">🌊 DÍA 2 - Miércoles 19 de Noviembre</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">Mañana</div>
+                    <div class="timeline-activity">
+                        <strong>Desayuno</strong><br>
+                        Para empezar el día con energía 🥐☕
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">Después del desayuno</div>
+                    <div class="timeline-activity">
+                        <strong>¡Playa o piscina!</strong><br>
+                        Último chapuzón y relax 🏊‍♂️🏖️
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">12:00 PM</div>
+                    <div class="timeline-activity">
+                        <strong>Regreso a casa</strong><br>
+                        Con el corazón lleno de recuerdos 💙
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Qué llevar -->
+        <div class="info-card">
+            <h2>🎒 ¿Qué llevar?</h2>
+            <ul style="color: #333; line-height: 2; margin-left: 20px;">
+                <li>Ropa cómoda para la playa 👙🩳</li>
+                <li>Bloqueador solar ☀️</li>
+                <li>Gorra o sombrero 🧢</li>
+                <li>Traje de baño 🏊‍♂️</li>
+                <li>Ropa para salir en la noche 👔👗</li>
+                <li>Cámara para las fotos 📸</li>
+                <li>¡Muchas ganas de pasarla increíble! 🎉</li>
+            </ul>
+        </div>
+
+        <!-- Nota especial -->
+        <div class="special-note">
+            <strong>💙 Nota Especial:</strong>
+            Este viaje es para crear recuerdos increíbles los cuatro juntos. ¡Será una aventura épica que recordaremos siempre!
+        </div>
+
+        <!-- Botones -->
+        <div class="button-container">
+            <a href="https://www.booking.com/hotel/ec/hosteria-canoa.es.html" target="_blank" class="btn">
+                🏨 Ver Hostería Kanoa
+            </a>
+            <a href="https://maps.google.com/?q=Kanoa+Manabi+Ecuador" target="_blank" class="btn btn-secondary">
+                📍 Ver ubicación en Maps
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>¡Prepárense para la mejor aventura! 🏍️🌊</p>
+            <p style="margin-top: 10px; font-size: 24px;">🏖️ 🎬 🍔 🎉</p>
+        </div>
+    </div>
+
+    <script>
+        function openInvitation() {
+            const envelope = document.getElementById('envelope');
+            const coverScreen = document.getElementById('coverScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            // Animar sobre
+            envelope.classList.add('opening');
+            
+            // Después de la animación del sobre, ocultar portada y mostrar contenido
+            setTimeout(() => {
+                coverScreen.classList.add('hidden');
+                mainContent.classList.add('visible');
+            }, 1000);
+        }
+
+        // Efecto parallax suave en scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const wave = document.querySelector('.wave-bg');
+            if (wave) {
+                wave.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
+        });
+    </script>
+</body>
+</html>
