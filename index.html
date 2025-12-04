@@ -171,6 +171,65 @@
             transform: translateY(0);
         }
 
+        /* Sección de nombres de parejas */
+        .couples-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .couples-title {
+            font-size: 22px;
+            color: #764ba2;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .couples-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .couple-card {
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe5f1 100%);
+            padding: 20px;
+            border-radius: 15px;
+            position: relative;
+            border: 2px solid #ffc2e0;
+        }
+
+        .couple-names {
+            font-size: 18px;
+            font-weight: bold;
+            color: #c2185b;
+            line-height: 1.8;
+        }
+
+        .heart-divider {
+            font-size: 24px;
+            color: #e91e63;
+            margin: 5px 0;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+        }
+
+        .and-text {
+            font-size: 14px;
+            color: #999;
+            margin: 15px 0;
+            font-style: italic;
+        }
+
         /* Header con foto */
         .header-section {
             background: white;
@@ -254,10 +313,21 @@
             font-weight: bold;
         }
 
-        /* Itinerario */
+        /* Itinerario colapsable */
+        .itinerary-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .itinerary-container.active {
+            max-height: 3000px;
+        }
+
         .timeline {
             position: relative;
             padding-left: 30px;
+            margin-top: 20px;
         }
 
         .timeline::before {
@@ -384,6 +454,14 @@
             .group-photo {
                 height: 250px;
             }
+
+            .couples-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .couple-names {
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -412,6 +490,24 @@
 
     <!-- Contenido principal -->
     <div class="main-content" id="mainContent">
+        <!-- Sección de parejas -->
+        <div class="couples-section">
+            <div class="couples-title">💕 Nuestro Grupo de Aventureros 💕</div>
+            <div class="couples-grid">
+                <div class="couple-card">
+                    <div class="couple-names">Alejandro</div>
+                    <div class="heart-divider">💖</div>
+                    <div class="couple-names">Melanie</div>
+                </div>
+                <div class="couple-card">
+                    <div class="couple-names">Leonel</div>
+                    <div class="heart-divider">💖</div>
+                    <div class="couple-names">Alejandra</div>
+                </div>
+            </div>
+            <div class="and-text">¡Juntos en esta aventura inolvidable!</div>
+        </div>
+
         <!-- Header con foto -->
         <div class="header-section">
             <img src="/mnt/user-data/uploads/1764809881701_image.png" alt="Nosotros cuatro" class="group-photo">
@@ -437,7 +533,7 @@
             </div>
         </div>
 
-        <!-- Destino -->
+        <!-- Destino con botón de itinerario -->
         <div class="info-card">
             <h2>📍 ¿A dónde?</h2>
             <p style="font-size: 18px; color: #333; margin-top: 10px;">
@@ -447,92 +543,96 @@
             <p style="margin-top: 15px; color: #666;">
                 Nos hospedaremos en: <strong>Hostería Kanoa</strong>
             </p>
-        </div>
+            <div style="margin-top: 20px;">
+                <button onclick="toggleItinerary()" id="itineraryBtn" class="btn" style="width: 100%; border: none; cursor: pointer;">
+                    📅 Ver Itinerario Completo
+                </button>
+            </div>
 
-        <!-- Itinerario -->
-        <div class="info-card">
-            <h2>🗓️ Itinerario Épico</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-day">🏍️ DÍA 1 - Martes 18 de Noviembre</div>
-                </div>
-                
-                <div class="timeline-item">
-                    <div class="timeline-time">07:00 AM</div>
-                    <div class="timeline-activity">
-                        <strong>¡Arrancamos la aventura!</strong><br>
-                        Salida en motos hacia Kanoa 🏍️💨
+            <!-- Itinerario colapsable -->
+            <div class="itinerary-container" id="itineraryContainer">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-day">🏍️ DÍA 1 - Martes 18 de Noviembre</div>
                     </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-time">En ruta</div>
-                    <div class="timeline-activity">
-                        <strong>Desayuno en el camino</strong><br>
-                        Parada para recargar energías 🍳☕
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-time">07:00 AM</div>
+                        <div class="timeline-activity">
+                            <strong>¡Arrancamos la aventura!</strong><br>
+                            Salida en motos hacia Kanoa 🏍️💨
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-time">Al llegar</div>
-                    <div class="timeline-activity">
-                        <strong>Check-in Hostería Kanoa</strong><br>
-                        Reconocimiento del lugar y acomodarnos 🏨
+                    <div class="timeline-item">
+                        <div class="timeline-time">En ruta</div>
+                        <div class="timeline-activity">
+                            <strong>Desayuno en el camino</strong><br>
+                            Parada para recargar energías 🍳☕
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-time">Después del check-in</div>
-                    <div class="timeline-activity">
-                        <strong>¡Vamos a Bahía de Caráquez!</strong><br>
-                        Shopping + Cine 🛍️🎬<br>
-                        Almuerzo allá 🍽️
+                    <div class="timeline-item">
+                        <div class="timeline-time">Al llegar</div>
+                        <div class="timeline-activity">
+                            <strong>Check-in Hostería Kanoa</strong><br>
+                            Reconocimiento del lugar y acomodarnos 🏨
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-time">05:00 PM</div>
-                    <div class="timeline-activity">
-                        <strong>Regreso al hotel</strong><br>
-                        Picnic en la playa 🧺🌅<br>
-                        ¡Atardecer frente al mar!
+                    <div class="timeline-item">
+                        <div class="timeline-time">Después del check-in</div>
+                        <div class="timeline-activity">
+                            <strong>¡Vamos a Bahía de Caráquez!</strong><br>
+                            Shopping + Cine 🛍️🎬<br>
+                            Almuerzo allá 🍽️
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-time">08:00 - 09:00 PM</div>
-                    <div class="timeline-activity">
-                        <strong>¡Noche de playa!</strong><br>
-                        Cena + Bailar + Diversión 🎉🕺💃<br>
-                        Regreso máximo 2:00 AM
+                    <div class="timeline-item">
+                        <div class="timeline-time">05:00 PM</div>
+                        <div class="timeline-activity">
+                            <strong>Regreso al hotel</strong><br>
+                            Picnic en la playa 🧺🌅<br>
+                            ¡Atardecer frente al mar!
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-day">🌊 DÍA 2 - Miércoles 19 de Noviembre</div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-time">Mañana</div>
-                    <div class="timeline-activity">
-                        <strong>Desayuno</strong><br>
-                        Para empezar el día con energía 🥐☕
+                    <div class="timeline-item">
+                        <div class="timeline-time">08:00 - 09:00 PM</div>
+                        <div class="timeline-activity">
+                            <strong>¡Noche de playa!</strong><br>
+                            Cena + Bailar + Diversión 🎉🕺💃<br>
+                            Regreso máximo 2:00 AM
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-time">Después del desayuno</div>
-                    <div class="timeline-activity">
-                        <strong>¡Playa o piscina!</strong><br>
-                        Último chapuzón y relax 🏊‍♂️🏖️
+                    <div class="timeline-item">
+                        <div class="timeline-day">🌊 DÍA 2 - Miércoles 19 de Noviembre</div>
                     </div>
-                </div>
 
-                <div class="timeline-item">
-                    <div class="timeline-time">12:00 PM</div>
-                    <div class="timeline-activity">
-                        <strong>Regreso a casa</strong><br>
-                        Con el corazón lleno de recuerdos 💙
+                    <div class="timeline-item">
+                        <div class="timeline-time">Mañana</div>
+                        <div class="timeline-activity">
+                            <strong>Desayuno</strong><br>
+                            Para empezar el día con energía 🥐☕
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-time">Después del desayuno</div>
+                        <div class="timeline-activity">
+                            <strong>¡Playa o piscina!</strong><br>
+                            Último chapuzón y relax 🏊‍♂️🏖️
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-time">12:00 PM</div>
+                        <div class="timeline-activity">
+                            <strong>Regreso a casa</strong><br>
+                            Con el corazón lleno de recuerdos 💙
+                        </div>
                     </div>
                 </div>
             </div>
@@ -563,7 +663,7 @@
             <a href="https://www.booking.com/hotel/ec/hosteria-canoa.es.html" target="_blank" class="btn">
                 🏨 Ver Hostería Kanoa
             </a>
-            <a href="https://maps.google.com/?q=Kanoa+Manabi+Ecuador" target="_blank" class="btn btn-secondary">
+            <a href="https://share.google/4aJkZXiKUwJO3p3rY" target="_blank" class="btn btn-secondary">
                 📍 Ver ubicación en Maps
             </a>
         </div>
@@ -589,6 +689,19 @@
                 coverScreen.classList.add('hidden');
                 mainContent.classList.add('visible');
             }, 1000);
+        }
+
+        function toggleItinerary() {
+            const container = document.getElementById('itineraryContainer');
+            const btn = document.getElementById('itineraryBtn');
+            
+            if (container.classList.contains('active')) {
+                container.classList.remove('active');
+                btn.textContent = '📅 Ver Itinerario Completo';
+            } else {
+                container.classList.add('active');
+                btn.textContent = '📅 Ocultar Itinerario';
+            }
         }
 
         // Efecto parallax suave en scroll
